@@ -727,6 +727,75 @@ export function getConversationById(id: string): Promise<s.TConversation> {
   return request.get(endpoints.conversationById(id));
 }
 
+const contactQueryString = (params?: q.ContactListParams | q.ContactSearchParams): string => {
+  if (!params) {
+    return '';
+  }
+
+  const queryParams = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      queryParams.append(key, String(value));
+    }
+  });
+
+  const query = queryParams.toString();
+  return query ? `?${query}` : '';
+};
+
+export const listContacts = (params?: q.ContactListParams): Promise<q.ContactsListResponse> => {
+  return request.get(`${endpoints.contacts()}${contactQueryString(params)}`);
+};
+
+export const getContact = (id: string): Promise<q.Contact> => {
+  return request.get(endpoints.contact(id));
+};
+
+export const createContact = (payload: q.ContactUpsertInput): Promise<q.Contact> => {
+  return request.post(endpoints.contacts(), payload);
+};
+
+export const updateContact = (id: string, payload: q.ContactUpsertInput): Promise<q.Contact> => {
+  return request.put(endpoints.contact(id), payload);
+};
+
+export const deleteContact = (id: string): Promise<{ message: string }> => {
+  return request.delete(endpoints.contact(id));
+};
+
+export const deleteContactsBulk = (
+  payload: q.ContactBulkDeleteInput,
+): Promise<q.ContactBulkDeleteResponse> => {
+  return request.deleteWithOptions(endpoints.contactBulkDelete(), { data: payload });
+};
+
+export const deleteAllContacts = (
+  params?: q.ContactDeleteAllParams,
+): Promise<q.ContactDeleteAllResponse> => {
+  const query = contactQueryString(params);
+  return request.delete(`${endpoints.contactDeleteAll()}${query}`);
+};
+
+export const getDeleteAllContactsProgress = (
+  jobId: string,
+): Promise<q.ContactDeleteAllProgressResponse> => {
+  return request.get(endpoints.contactDeleteAllProgress(jobId));
+};
+
+export const importContacts = (data: FormData): Promise<q.ContactImportResponse> => {
+  return request.postMultiPart(endpoints.contactImport(), data);
+};
+
+export const getContactImportProgress = (
+  jobId: string,
+): Promise<q.ContactImportProgressResponse> => {
+  return request.get(endpoints.contactImportProgress(jobId));
+};
+
+export const searchContacts = (params: q.ContactSearchParams): Promise<q.ContactSearchResponse> => {
+  return request.get(`${endpoints.contactSearch()}${contactQueryString(params)}`);
+};
+
 export function updateConversation(
   payload: t.TUpdateConversationRequest,
 ): Promise<t.TUpdateConversationResponse> {

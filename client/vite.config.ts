@@ -30,9 +30,8 @@ const NODE_POLYFILL_SHIMS: Record<string, string> = {
 
 // https://vitejs.dev/config/
 const backendPort = (process.env.BACKEND_PORT && Number(process.env.BACKEND_PORT)) || 3080;
-const backendURL = process.env.HOST
-  ? `http://${process.env.HOST}:${backendPort}`
-  : `http://localhost:${backendPort}`;
+const backendHost = process.env.BACKEND_HOST || 'localhost';
+const backendURL = process.env.BACKEND_URL || `http://${backendHost}:${backendPort}`;
 
 export default defineConfig(({ command }) => ({
   base: '',
@@ -312,7 +311,6 @@ export default defineConfig(({ command }) => ({
   resolve: {
     alias: {
       '~': path.join(__dirname, 'src/'),
-      $fonts: path.resolve(__dirname, 'public/fonts'),
       'micromark-extension-math': 'micromark-extension-llm-math',
     },
   },

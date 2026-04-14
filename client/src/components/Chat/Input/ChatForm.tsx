@@ -1,5 +1,6 @@
 import { memo, useRef, useMemo, useEffect, useState, useCallback } from 'react';
 import { useWatch } from 'react-hook-form';
+import { ChevronDown, ChevronUp, Contact, X } from 'lucide-react';
 import { TextareaAutosize } from '@librechat/client';
 import { useRecoilState, useRecoilValue } from 'recoil';
 import { Constants, isAssistantsEndpoint, isAgentsEndpoint } from 'librechat-data-provider';
@@ -71,6 +72,7 @@ const ChatForm = memo(function ChatForm({
   const [visualRowCount, setVisualRowCount] = useState(1);
   const [isTextAreaFocused, setIsTextAreaFocused] = useState(false);
   const [backupBadges, setBackupBadges] = useState<Pick<BadgeItem, 'id'>[]>([]);
+  const [showAllContactPills, setShowAllContactPills] = useState(false);
 
   const SpeechToText = useRecoilValue(store.speechToText);
   const TextToSpeech = useRecoilValue(store.textToSpeech);
@@ -81,6 +83,7 @@ const ChatForm = memo(function ChatForm({
   const isTemporary = useRecoilValue(store.isTemporary);
 
   const [badges, setBadges] = useRecoilState(store.chatBadges);
+  const [contactPills, setContactPills] = useRecoilState(store.chatContactPills);
   const [isEditingBadges, setIsEditingBadges] = useRecoilState(store.isEditingBadges);
   const [showStopButton, setShowStopButton] = useRecoilState(store.showStopButtonByIndex(index));
   const [showPlusPopover, setShowPlusPopover] = useRecoilState(store.showPlusPopoverFamily(index));
@@ -214,7 +217,44 @@ const ChatForm = memo(function ChatForm({
     setBackupBadges([]);
   }, [backupBadges, setBadges, setIsEditingBadges]);
 
+  const removeContactPill = useCallback(
+    (contactId: string) => {
+      setContactPills((current) => current.filter((contact) => contact._id !== contactId));
+    },
+    [setContactPills],
+  );
+
+  const clearContactPills = useCallback(() => {
+    setContactPills([]);
+  }, [setContactPills]);
+
+  const toggleContactPillVisibility = useCallback(() => {
+    setShowAllContactPills((current) => !current);
+  }, []);
+
+  const hasCollapsedContactPills = contactPills.length > 3;
+  const visibleContactPills =
+    hasCollapsedContactPills && !showAllContactPills ? contactPills.slice(0, 3) : contactPills;
+  const hiddenContactCount =
+    hasCollapsedContactPills && !showAllContactPills ? contactPills.length - 3 : 0;
+
+  useEffect(() => {
+    if (contactPills.length <= 3 && showAllContactPills) {
+      setShowAllContactPills(false);
+    }
+  }, [contactPills.length, showAllContactPills]);
+
   const isMoreThanThreeRows = visualRowCount > 3;
+
+  const formatContactSubtitle = useCallback((contact: (typeof contactPills)[number]) => {
+    return [contact.company, contact.role, contact.email].filter(Boolean).join(' • ');
+  }, []);
+
+  const getContactInitials = useCallback((contact: (typeof contactPills)[number]) => {
+    const words = contact.name.trim().split(/\s+/).filter(Boolean);
+    const initials = words.slice(0, 2).map((word) => word[0]?.toUpperCase() ?? '');
+    return initials.join('') || 'C';
+  }, []);
 
   const baseClasses = useMemo(
     () =>
@@ -284,6 +324,104 @@ const ChatForm = memo(function ChatForm({
               setFiles={setFiles}
               setFilesLoading={setFilesLoading}
             />
+            {contactPills.length > 0 ? (
+              <div className="px-3 pb-3">
+                <div className="bg-surface-primary/80 rounded-2xl border border-border-light px-3 py-3 shadow-sm">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <Contact className="h-4 w-4 text-text-tertiary" />
+                        <div className="text-sm font-semibold text-text-primary">
+                          {localize('com_ui_contact_context')}
+                        </div>
+                        <span className="rounded-full bg-surface-active-alt px-2 py-0.5 text-xs text-text-primary">
+                          {contactPills.length}
+                        </span>
+                      </div>
+                      <div className="mt-1 text-xs text-text-secondary">
+                        {contactPills.length === 1
+                          ? contactPills[0].name
+                          : localize('com_ui_contact_context_summary', {
+                              count: contactPills.length.toLocaleString(),
+                            })}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {hasCollapsedContactPills ? (
+                        <button
+                          type="button"
+                          onClick={toggleContactPillVisibility}
+                          className="inline-flex items-center gap-1 rounded-full border border-border-light px-3 py-1 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary"
+                        >
+                          {showAllContactPills
+                            ? localize('com_ui_show_less')
+                            : localize('com_ui_show_more')}
+                          {showAllContactPills ? (
+                            <ChevronUp className="h-3 w-3" />
+                          ) : (
+                            <ChevronDown className="h-3 w-3" />
+                          )}
+                        </button>
+                      ) : null}
+                      <button
+                        type="button"
+                        onClick={clearContactPills}
+                        className="inline-flex items-center gap-1 rounded-full border border-border-light px-3 py-1 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary"
+                        aria-label={localize('com_ui_clear_all')}
+                      >
+                        <X className="h-3 w-3" />
+                        {localize('com_ui_clear_all')}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                    {visibleContactPills.map((contact) => {
+                      const subtitle = formatContactSubtitle(contact);
+
+                      return (
+                        <div
+                          key={contact._id}
+                          className="group flex min-w-0 items-start gap-3 rounded-xl border border-border-light bg-background px-3 py-2.5 transition-colors hover:border-border-heavy"
+                        >
+                          <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-active-alt text-xs font-semibold text-text-primary">
+                            {getContactInitials(contact)}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-sm font-medium text-text-primary">
+                              {contact.name}
+                            </div>
+                            <div className="mt-0.5 truncate text-xs text-text-secondary">
+                              {subtitle || localize('com_ui_contact_context')}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeContactPill(contact._id)}
+                            className="rounded-lg p-1 text-text-tertiary opacity-80 transition-colors hover:bg-surface-hover hover:text-text-primary group-hover:opacity-100"
+                            aria-label={localize('com_ui_contact_remove_from_chat')}
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      );
+                    })}
+
+                    {hiddenContactCount > 0 ? (
+                      <button
+                        type="button"
+                        onClick={toggleContactPillVisibility}
+                        className="flex min-h-[3.1rem] items-center justify-center rounded-xl border border-dashed border-border-light bg-background px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:border-border-heavy hover:text-text-primary"
+                      >
+                        {localize('com_ui_contact_more_count', {
+                          count: hiddenContactCount.toLocaleString(),
+                        })}
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            ) : null}
             {endpoint && (
               <div className={cn('flex', isRTL ? 'flex-row-reverse' : 'flex-row')}>
                 <div

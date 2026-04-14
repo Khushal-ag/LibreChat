@@ -17,6 +17,7 @@ import useCopyToClipboard from './useCopyToClipboard';
 import { useAuthContext } from '~/hooks/AuthContext';
 import { useGetAddedConvo } from '~/hooks/Chat';
 import { useLocalize } from '~/hooks';
+import { stripAttachedContactContext } from '~/utils/contactContext';
 import store from '~/store';
 
 export type TMessageActions = Pick<
@@ -121,7 +122,12 @@ export default function useMessageActions(props: TMessageActions) {
     regenerate(message, { addedConvo: getAddedConvo() });
   }, [chatContext, isCreatedByUser, message, regenerate, getAddedConvo]);
 
-  const copyToClipboard = useCopyToClipboard({ text, content, searchResults });
+  const copyText = useMemo(
+    () => (isCreatedByUser ? stripAttachedContactContext(text ?? '') : text),
+    [isCreatedByUser, text],
+  );
+
+  const copyToClipboard = useCopyToClipboard({ text: copyText, content, searchResults });
 
   const messageLabel = useMemo(() => {
     if (message?.isCreatedByUser === true) {

@@ -4,6 +4,7 @@ import type { TConversation, TMessage, TFeedback } from 'librechat-data-provider
 import { EditIcon, Clipboard, CheckMark, ContinueIcon, RegenerateIcon } from '@librechat/client';
 import { useGenerationsByLatest, useLocalize } from '~/hooks';
 import { Fork } from '~/components/Conversations';
+import { stripAttachedContactContext } from '~/utils/contactContext';
 import MessageAudio from './MessageAudio';
 import Feedback from './Feedback';
 import { cn } from '~/utils';
@@ -38,35 +39,40 @@ type HoverButtonProps = {
 };
 
 const extractMessageContent = (message: TMessage): string => {
+  const sanitize = (content: string) =>
+    message.isCreatedByUser ? stripAttachedContactContext(content) : content;
+
   if (typeof message.content === 'string') {
-    return message.content;
+    return sanitize(message.content);
   }
 
   if (Array.isArray(message.content)) {
-    return message.content
-      .map((part) => {
-        if (part == null) {
-          return '';
-        }
-        if (typeof part === 'string') {
-          return part;
-        }
-        if ('text' in part) {
-          return part.text || '';
-        }
-        if ('think' in part) {
-          const think = part.think;
-          if (typeof think === 'string') {
-            return think;
+    return sanitize(
+      message.content
+        .map((part) => {
+          if (part == null) {
+            return '';
           }
-          return think && 'text' in think ? think.text || '' : '';
-        }
-        return '';
-      })
-      .join('');
+          if (typeof part === 'string') {
+            return part;
+          }
+          if ('text' in part) {
+            return part.text || '';
+          }
+          if ('think' in part) {
+            const think = part.think;
+            if (typeof think === 'string') {
+              return think;
+            }
+            return think && 'text' in think ? think.text || '' : '';
+          }
+          return '';
+        })
+        .join(''),
+    );
   }
 
-  return message.text || '';
+  return sanitize(message.text || '');
 };
 
 const HoverButton = memo(

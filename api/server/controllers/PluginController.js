@@ -58,6 +58,7 @@ const getAvailableTools = async (req, res) => {
     const toolsOutput = [];
     for (const plugin of uniquePlugins) {
       const isToolDefined = toolDefKeys?.has(plugin.pluginKey) === true;
+      const isContactsTool = plugin.pluginKey === 'search_contacts';
       const isToolkit =
         plugin.toolkit === true &&
         toolDefKeysList != null &&
@@ -65,7 +66,7 @@ const getAvailableTools = async (req, res) => {
           (key) => getToolkitKey({ toolkits, toolName: key }) === plugin.pluginKey,
         );
 
-      if (!isToolDefined && !isToolkit) {
+      if (!isToolDefined && !isToolkit && !isContactsTool) {
         continue;
       }
 

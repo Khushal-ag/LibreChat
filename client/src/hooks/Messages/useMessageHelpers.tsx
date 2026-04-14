@@ -4,6 +4,7 @@ import { Constants, isAssistantsEndpoint, isAgentsEndpoint } from 'librechat-dat
 import type { TMessageProps } from '~/common';
 import { useMessagesViewContext, useAssistantsMapContext, useAgentsMapContext } from '~/Providers';
 import { getTextKey, TEXT_KEY_DIVIDER, logger } from '~/utils';
+import { stripAttachedContactContext } from '~/utils/contactContext';
 import useCopyToClipboard from './useCopyToClipboard';
 import { useGetAddedConvo } from '~/hooks/Chat';
 
@@ -128,7 +129,12 @@ export default function useMessageHelpers(props: TMessageProps) {
     regenerate(message, { addedConvo: getAddedConvo() });
   };
 
-  const copyToClipboard = useCopyToClipboard({ text, content });
+  const copyText = useMemo(
+    () => (isCreatedByUser ? stripAttachedContactContext(text ?? '') : text),
+    [isCreatedByUser, text],
+  );
+
+  const copyToClipboard = useCopyToClipboard({ text: copyText, content });
 
   return {
     ask,

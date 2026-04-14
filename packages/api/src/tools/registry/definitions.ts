@@ -341,6 +341,64 @@ export const tavilySearchSchema: ExtendedJsonSchema = {
   required: ['query'],
 };
 
+/** Contacts search tool JSON schema */
+export const contactsSearchSchema: ExtendedJsonSchema = {
+  type: 'object',
+  properties: {
+    query: {
+      type: 'string',
+      description: 'General search keywords (name, interest, topic)',
+    },
+    name_contains: {
+      type: 'string',
+      description:
+        'Case-insensitive substring match on contact name. Use this for filters like names containing a letter.',
+    },
+    nameContains: {
+      type: 'string',
+      description:
+        'Alias of name_contains for case-insensitive substring matching on contact name.',
+    },
+    company: {
+      type: 'string',
+      description: 'Filter by company name',
+    },
+    role: {
+      type: 'string',
+      description: 'Filter by job role or title',
+    },
+    city: {
+      type: 'string',
+      description: 'Filter by city from contact attributes (for example: delhi)',
+    },
+    state: {
+      type: 'string',
+      description: 'Filter by state from contact attributes',
+    },
+    attribute_key: {
+      type: 'string',
+      description: 'Filter by arbitrary attribute key (for example: industry, interests, tags)',
+    },
+    attributeKey: {
+      type: 'string',
+      description: 'Alias of attribute_key for arbitrary attribute key filtering.',
+    },
+    attribute_value: {
+      type: 'string',
+      description: 'Filter by arbitrary attribute value (for example: ai infrastructure)',
+    },
+    attributeValue: {
+      type: 'string',
+      description: 'Alias of attribute_value for arbitrary attribute value filtering.',
+    },
+    limit: {
+      type: 'number',
+      description: 'Max number of contacts to return (default: 25, max: 200)',
+    },
+  },
+  required: [],
+};
+
 /** File Search tool JSON schema */
 export const fileSearchSchema: ExtendedJsonSchema = {
   type: 'object',
@@ -418,6 +476,13 @@ export const toolDefinitions: Record<string, ToolRegistryDefinition> = {
     description:
       'A search engine optimized for comprehensive, accurate, and trusted results. Useful for when you need to answer questions about current events.',
     schema: tavilySearchSchema,
+    toolType: 'builtin',
+  },
+  search_contacts: {
+    name: 'search_contacts',
+    description:
+      "Search the user's saved contacts database for people, companies, roles, interests, topics, and count/filter/location queries (for example names containing a letter or contacts from delhi). Always call this tool before answering contact-related queries, including person-name detail prompts like 'give details about chatresh', instead of giving generic world-knowledge responses.",
+    schema: contactsSearchSchema,
     toolType: 'builtin',
   },
   file_search: {

@@ -6,6 +6,11 @@ export enum QueryKeys {
   archivedConversations = 'archivedConversations',
   searchConversations = 'searchConversations',
   conversation = 'conversation',
+  contacts = 'contacts',
+  contact = 'contact',
+  contactSearch = 'contactSearch',
+  contactImport = 'contactImport',
+  contactDeleteAllProgress = 'contactDeleteAllProgress',
   searchEnabled = 'searchEnabled',
   user = 'user',
   name = 'name', // user key name

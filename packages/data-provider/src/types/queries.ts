@@ -37,6 +37,119 @@ export type ConversationUpdater = (
   conversation: s.TConversation,
 ) => ConversationData;
 
+export type Contact = {
+  _id: string;
+  user: string;
+  name: string;
+  company: string;
+  role: string;
+  email: string;
+  notes: string;
+  attributes: Record<string, string>;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ContactListParams = {
+  page?: number;
+  limit?: number;
+  search?: string;
+  cursor?: string;
+};
+
+export type ContactPagination = {
+  page: number;
+  limit: number;
+  total: number;
+  pages: number;
+};
+
+export type ContactsListResponse = {
+  contacts: Contact[];
+  pagination?: ContactPagination;
+  nextCursor?: string | null;
+  hasNextPage?: boolean;
+};
+
+export type ContactUpsertInput = {
+  name: string;
+  company?: string;
+  role?: string;
+  email?: string;
+  notes?: string;
+  attributes?: Record<string, string>;
+};
+
+export type ContactImportResponse = {
+  jobId: string;
+  status: 'processing';
+  startedAt: string;
+};
+
+export type ContactDeleteAllParams = {
+  search?: string;
+};
+
+export type ContactBulkDeleteInput = {
+  ids: string[];
+};
+
+export type ContactBulkDeleteResponse = {
+  requestedCount: number;
+  deletedCount: number;
+  failedCount: number;
+};
+
+export type ContactDeleteAllResponse = {
+  jobId: string;
+  status: 'processing';
+  total: number;
+  deletedCount: number;
+  startedAt: string;
+};
+
+export type ContactDeleteAllProgressResponse = {
+  jobId: string;
+  status: 'processing' | 'completed' | 'failed';
+  total: number;
+  processedCount: number;
+  deletedCount: number;
+  failedCount: number;
+  errors: string[];
+  startedAt: string;
+  endedAt: string | null;
+  percent: number;
+};
+
+export type ContactImportProgressResponse = {
+  jobId: string;
+  status: 'processing' | 'completed' | 'failed';
+  parsedRows: number;
+  processedRows: number;
+  inserted: number;
+  failed: number;
+  skipped: number;
+  errors: string[];
+  startedAt: string;
+  endedAt: string | null;
+  rowsPerSecond: number;
+};
+
+export type ContactSearchParams = {
+  q?: string;
+  name_contains?: string;
+  nameContains?: string;
+  company?: string;
+  role?: string;
+  city?: string;
+  state?: string;
+  limit?: number;
+};
+
+export type ContactSearchResponse = {
+  contacts: Contact[];
+};
+
 /* Messages */
 export type MessagesListParams = {
   cursor?: string | null;

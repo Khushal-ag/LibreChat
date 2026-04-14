@@ -4,6 +4,7 @@ const {
   Calculator,
   createSearchTool,
   createCodeExecutionTool,
+  DynamicStructuredTool,
 } = require('@librechat/agents');
 const {
   checkAccess,
@@ -38,6 +39,7 @@ const {
   createGeminiImageTool,
   createOpenAIImageTools,
 } = require('../');
+const { createContactSearchTool } = require('~/server/services/ContactSearchTool');
 const { createMCPTool, createMCPTools, resolveConfigServers } = require('~/server/services/MCP');
 const { createFileSearchTool, primeFiles: primeSearchFiles } = require('./fileSearch');
 const { primeFiles: primeCodeFiles } = require('~/server/services/Files/Code/process');
@@ -185,6 +187,7 @@ const loadTools = async ({
   };
 
   const customConstructors = {
+    search_contacts: async () => createContactSearchTool(user),
     image_gen_oai: async (toolContextMap) => {
       const authFields = getAuthFields('image_gen_oai');
       const authValues = await loadAuthValues({ userId: user, authFields });
@@ -339,6 +342,9 @@ const loadTools = async ({
           logger,
         });
       };
+      continue;
+    } else if (tool === 'search_contacts') {
+      requestedTools[tool] = async () => createContactSearchTool(user);
       continue;
     } else if (tool && mcpToolPattern.test(tool)) {
       const [toolName, serverName] = tool.split(Constants.mcp_delimiter);

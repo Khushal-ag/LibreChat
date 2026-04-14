@@ -186,6 +186,76 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
+function getContentText(content: BaseMessage['content']): string {
+  if (typeof content === 'string') {
+    return content;
+  }
+
+  if (!Array.isArray(content)) {
+    return '';
+  }
+
+  const segments: string[] = [];
+  for (const part of content) {
+    if (typeof part === 'string') {
+      segments.push(part);
+      continue;
+    }
+    if (typeof part !== 'object' || part == null) {
+      continue;
+    }
+
+    const text = (part as { text?: unknown }).text;
+    if (typeof text === 'string') {
+      segments.push(text);
+    }
+  }
+
+  return segments.join('\n').trim();
+}
+
+export function getLatestUserMessageText(messages: BaseMessage[] | undefined): string {
+  if (!messages || messages.length === 0) {
+    return '';
+  }
+
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const message = messages[i];
+    const msgType = message._getType?.() ?? message.constructor?.name ?? '';
+    if (msgType !== 'human') {
+      continue;
+    }
+
+    return getContentText(message.content);
+  }
+
+  return '';
+}
+
+const contactIntentPatterns = [
+  /\bcontacts?\b/i,
+  /\baddress\s+book\b/i,
+  /\bphone\s*book\b/i,
+  /\b(give|show|find|get|tell\s+me|what(?:\s+do\s+we)?\s+know)\b.{0,40}\b(details?|info|information)\b.{0,20}\b(about|on)\b/i,
+  /^\s*who\s+(?:is|do\s+we\s+know|works\s+at)\b/i,
+  /\b(list|show|find|get)\b.{0,30}\b(people|persons|names)\b.{0,20}\b(from|in)\b/i,
+];
+
+export function shouldForceContactSearch(userMessageText: string): boolean {
+  const text = userMessageText.trim();
+  if (!text) {
+    return false;
+  }
+
+  for (const pattern of contactIntentPatterns) {
+    if (pattern.test(text)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 /** Shapes a SummarizationConfig into the format expected by AgentInputs. */
 function shapeSummarizationConfig(
   config: SummarizationConfig | undefined,
@@ -289,6 +359,8 @@ export async function createRun({
    * where no agent uses deferred tool loading.
    */
   const hasAnyDeferredTools = agents.some((agent) => agent.hasDeferredTools === true);
+  const latestUserMessageText = getLatestUserMessageText(messages);
+  const enforceContactSearch = shouldForceContactSearch(latestUserMessageText);
 
   const discoveredTools =
     hasAnyDeferredTools && messages?.length
@@ -322,7 +394,7 @@ export async function createRun({
       .join('\n')
       .trim();
 
-    const systemContent = [
+    let systemContent = [
       systemMessage,
       agent.instructions ?? '',
       agent.additional_instructions ?? '',
@@ -372,6 +444,27 @@ export async function createRun({
         if (toolDef) {
           toolDefinitions = [...toolDefinitions, toolDef];
         }
+      }
+    }
+
+    const hasContactsTool =
+      toolDefinitions.some((toolDef) => toolDef.name === 'search_contacts') ||
+      (agent.toolRegistry?.has('search_contacts') ?? false);
+
+    if (enforceContactSearch && hasContactsTool) {
+      systemContent = [
+        systemContent,
+        'For this request, call search_contacts first and answer strictly from its results. If no contacts match, explicitly say no matching contacts were found.',
+      ]
+        .filter(Boolean)
+        .join('\n')
+        .trim();
+
+      if (provider === Providers.OPENAI || provider === Providers.AZURE) {
+        llmConfig.tool_choice = {
+          type: 'function',
+          function: { name: 'search_contacts' },
+        };
       }
     }
 
