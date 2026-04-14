@@ -314,7 +314,7 @@ html {
   font-family: Inter;
   font-style: normal;
   font-weight: 400;
-  src: url('$fonts/Inter-Regular.woff2') format('woff2');
+  src: url('/fonts/Inter-Regular.woff2') format('woff2');
   size-adjust: 94%;
 }
 
@@ -323,7 +323,7 @@ html {
   font-family: Inter;
   font-style: italic;
   font-weight: 400;
-  src: url('$fonts/Inter-Italic.woff2') format('woff2');
+  src: url('/fonts/Inter-Italic.woff2') format('woff2');
   size-adjust: 94%;
 }
 
@@ -332,7 +332,7 @@ html {
   font-family: Inter;
   font-style: normal;
   font-weight: 500;
-  src: url('$fonts/Inter-SemiBold.woff2') format('woff2');
+  src: url('/fonts/Inter-SemiBold.woff2') format('woff2');
   size-adjust: 94%;
 }
 
@@ -341,7 +341,7 @@ html {
   font-family: Inter;
   font-style: italic;
   font-weight: 500;
-  src: url('$fonts/Inter-SemiBoldItalic.woff2') format('woff2');
+  src: url('/fonts/Inter-SemiBoldItalic.woff2') format('woff2');
   size-adjust: 94%;
 }
 
@@ -350,7 +350,7 @@ html {
   font-family: Inter;
   font-style: normal;
   font-weight: 600;
-  src: url('$fonts/Inter-Bold.woff2') format('woff2');
+  src: url('/fonts/Inter-Bold.woff2') format('woff2');
   size-adjust: 94%;
 }
 
@@ -359,7 +359,7 @@ html {
   font-family: Inter;
   font-style: italic;
   font-weight: 600;
-  src: url('$fonts/Inter-BoldItalic.woff2') format('woff2');
+  src: url('/fonts/Inter-BoldItalic.woff2') format('woff2');
   size-adjust: 94%;
 }
 
@@ -368,7 +368,7 @@ html {
   font-family: Roboto Mono;
   font-style: normal;
   font-weight: 400;
-  src: url('$fonts/roboto-mono-latin-400-normal.woff2') format('woff2');
+  src: url('/fonts/roboto-mono-latin-400-normal.woff2') format('woff2');
 }
 
 @font-face {
@@ -376,7 +376,7 @@ html {
   font-family: Roboto Mono;
   font-style: normal;
   font-weight: 700;
-  src: url('$fonts/roboto-mono-latin-700-normal.woff2') format('woff2');
+  src: url('/fonts/roboto-mono-latin-700-normal.woff2') format('woff2');
 }
 
 @font-face {
@@ -384,7 +384,7 @@ html {
   font-family: Roboto Mono;
   font-style: italic;
   font-weight: 400;
-  src: url('$fonts/roboto-mono-latin-400-italic.woff2') format('woff2');
+  src: url('/fonts/roboto-mono-latin-400-italic.woff2') format('woff2');
 }
 
 /*
@@ -420,7 +420,7 @@ Step 5: rebuild frontend code: `npm run frontend` (or rebuild docker).
   font-family: Söhne;
   font-style: normal;
   font-weight: 400;
-  src: url("$fonts/soehne-buch.woff2") format("woff2")
+  src: url("/fonts/soehne-buch.woff2") format("woff2")
 }
 
 @font-face {
@@ -428,7 +428,7 @@ Step 5: rebuild frontend code: `npm run frontend` (or rebuild docker).
   font-family: Söhne;
   font-style: italic;
   font-weight: 400;
-  src: url("$fonts/soehne-buch-kursiv.woff2") format("woff2")
+  src: url("/fonts/soehne-buch-kursiv.woff2") format("woff2")
 }
 
 @font-face {
@@ -436,7 +436,7 @@ Step 5: rebuild frontend code: `npm run frontend` (or rebuild docker).
   font-family: Söhne;
   font-style: normal;
   font-weight: 500;
-  src: url("$fonts/soehne-kraftig.woff2") format("woff2")
+  src: url("/fonts/soehne-kraftig.woff2") format("woff2")
 }
 
 @font-face {
@@ -444,7 +444,7 @@ Step 5: rebuild frontend code: `npm run frontend` (or rebuild docker).
   font-family: Söhne;
   font-style: italic;
   font-weight: 500;
-  src: url("$fonts/soehne-kraftig-kursiv.woff2") format("woff2")
+  src: url("/fonts/soehne-kraftig-kursiv.woff2") format("woff2")
 }
 
 @font-face {
@@ -452,7 +452,7 @@ Step 5: rebuild frontend code: `npm run frontend` (or rebuild docker).
   font-family: Söhne;
   font-style: normal;
   font-weight: 600;
-  src: url("$fonts/soehne-halbfett.woff2") format("woff2")
+  src: url("/fonts/soehne-halbfett.woff2") format("woff2")
 }
 
 @font-face {
@@ -460,7 +460,7 @@ Step 5: rebuild frontend code: `npm run frontend` (or rebuild docker).
   font-family: Söhne;
   font-style: italic;
   font-weight: 600;
-  src: url("$fonts/soehne-halbfett-kursiv.woff2") format("woff2")
+  src: url("/fonts/soehne-halbfett-kursiv.woff2") format("woff2")
 }
 
 @font-face {
@@ -468,7 +468,7 @@ Step 5: rebuild frontend code: `npm run frontend` (or rebuild docker).
   font-family: Söhne Mono;
   font-style: normal;
   font-weight: 400;
-  src: url("$fonts/soehne-mono-buch.woff2") format("woff2")
+  src: url("/fonts/soehne-mono-buch.woff2") format("woff2")
 }
 
 @font-face {
@@ -476,7 +476,7 @@ Step 5: rebuild frontend code: `npm run frontend` (or rebuild docker).
   font-family: Söhne Mono;
   font-style: normal;
   font-weight: 700;
-  src: url("$fonts/soehne-mono-halbfett.woff2") format("woff2")
+  src: url("/fonts/soehne-mono-halbfett.woff2") format("woff2")
 }
 
 @font-face {
@@ -484,7 +484,7 @@ Step 5: rebuild frontend code: `npm run frontend` (or rebuild docker).
   font-family: Söhne Mono;
   font-style: italic;
   font-weight: 400;
-  src: url("$fonts/soehne-mono-buch-kursiv.woff2") format("woff2")
+  src: url("/fonts/soehne-mono-buch-kursiv.woff2") format("woff2")
 } */
 
 /* * {

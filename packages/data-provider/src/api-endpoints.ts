@@ -120,6 +120,24 @@ export const deleteConversation = () => `${conversationsRoot}`;
 
 export const deleteAllConversation = () => `${conversationsRoot}/all`;
 
+export const contacts = () => `${BASE_URL}/api/contacts`;
+
+export const contact = (id: string) => `${BASE_URL}/api/contacts/${id}`;
+
+export const contactSearch = () => `${BASE_URL}/api/contacts/search`;
+
+export const contactImport = () => `${BASE_URL}/api/contacts/import`;
+
+export const contactDeleteAll = () => `${BASE_URL}/api/contacts`;
+
+export const contactBulkDelete = () => `${BASE_URL}/api/contacts/bulk`;
+
+export const contactDeleteAllProgress = (jobId: string) =>
+  `${BASE_URL}/api/contacts/delete-all/${encodeURIComponent(jobId)}`;
+
+export const contactImportProgress = (jobId: string) =>
+  `${BASE_URL}/api/contacts/import/${encodeURIComponent(jobId)}`;
+
 export const importConversation = () => `${conversationsRoot}/import`;
 
 export const forkConversation = () => `${conversationsRoot}/fork`;

@@ -101,6 +101,72 @@ function loadAndFormatTools({ directory, adminFilter = [], adminIncluded = [] })
 
   tools.push(ImageVisionTool);
 
+  const SearchContactsTool = {
+    type: Tools.function,
+    [Tools.function]: {
+      name: 'search_contacts',
+      description:
+        "Search the user's saved contacts database for people, companies, roles, interests, topics, and count/filter/location queries. For person-name detail requests (for example: 'give details about chatresh'), call this tool before giving a final answer.",
+      parameters: {
+        type: 'object',
+        properties: {
+          query: {
+            type: 'string',
+            description: 'General search keywords (name, interest, topic)',
+          },
+          name_contains: {
+            type: 'string',
+            description: 'Case-insensitive substring match on contact name.',
+          },
+          nameContains: {
+            type: 'string',
+            description: 'Alias of name_contains for case-insensitive substring matching.',
+          },
+          company: {
+            type: 'string',
+            description: 'Filter by company name',
+          },
+          role: {
+            type: 'string',
+            description: 'Filter by job role or title',
+          },
+          city: {
+            type: 'string',
+            description: 'Filter by city from contact attributes',
+          },
+          state: {
+            type: 'string',
+            description: 'Filter by state from contact attributes',
+          },
+          attribute_key: {
+            type: 'string',
+            description:
+              'Filter by arbitrary attribute key (for example: industry, interests, tags)',
+          },
+          attributeKey: {
+            type: 'string',
+            description: 'Alias of attribute_key for arbitrary attribute key filtering.',
+          },
+          attribute_value: {
+            type: 'string',
+            description:
+              'Filter by arbitrary attribute value (for example: ai infrastructure, fintech).',
+          },
+          attributeValue: {
+            type: 'string',
+            description: 'Alias of attribute_value for arbitrary attribute value filtering.',
+          },
+          limit: {
+            type: 'number',
+            description: 'Max number of contacts to return (default: 25, max: 200)',
+          },
+        },
+        required: [],
+      },
+    },
+  };
+  tools.push(SearchContactsTool);
+
   return tools.reduce((map, tool) => {
     map[tool.function.name] = tool;
     return map;

@@ -16,6 +16,7 @@ import type {
 import { getCustomEndpointConfig } from '~/app/config';
 
 const { mcp_all, mcp_delimiter } = Constants;
+const SEARCH_CONTACTS_TOOL = 'search_contacts';
 
 export interface LoadAgentDeps {
   getAgent: (searchParameter: { id: string }) => Promise<Agent | null>;
@@ -62,6 +63,7 @@ export async function loadEphemeralAgent(
     }
   }
   const tools: string[] = [];
+  tools.push(SEARCH_CONTACTS_TOOL);
   if (ephemeralAgent?.execute_code === true || modelSpec?.executeCode === true) {
     tools.push(Tools.execute_code);
   }

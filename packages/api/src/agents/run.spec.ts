@@ -1,5 +1,9 @@
 import { ToolMessage, AIMessage, HumanMessage } from '@langchain/core/messages';
-import { extractDiscoveredToolsFromHistory } from './run';
+import {
+  extractDiscoveredToolsFromHistory,
+  getLatestUserMessageText,
+  shouldForceContactSearch,
+} from './run';
 
 describe('extractDiscoveredToolsFromHistory', () => {
   it('extracts tool names from tool_search JSON output', () => {
@@ -129,5 +133,56 @@ describe('extractDiscoveredToolsFromHistory', () => {
 
     // Should handle gracefully
     expect(discovered.size).toBe(0);
+  });
+});
+
+describe('getLatestUserMessageText', () => {
+  it('returns the latest human message text', () => {
+    const messages = [
+      new HumanMessage('first question'),
+      new AIMessage('intermediate response'),
+      new HumanMessage('list the contacts from delhi'),
+    ];
+
+    const text = getLatestUserMessageText(messages);
+
+    expect(text).toBe('list the contacts from delhi');
+  });
+
+  it('extracts text from structured human content', () => {
+    const messages = [
+      new HumanMessage({
+        content: [
+          { type: 'text', text: 'give details about chatresh' },
+          { type: 'image_url', image_url: { url: 'https://example.com/img.png' } },
+        ],
+      }),
+    ];
+
+    const text = getLatestUserMessageText(messages);
+
+    expect(text).toBe('give details about chatresh');
+  });
+
+  it('returns empty string when there is no human message', () => {
+    const messages = [new AIMessage('system-only flow')];
+
+    const text = getLatestUserMessageText(messages);
+
+    expect(text).toBe('');
+  });
+});
+
+describe('shouldForceContactSearch', () => {
+  it('returns true for contact list by location query', () => {
+    expect(shouldForceContactSearch('list the contacts from delhi')).toBe(true);
+  });
+
+  it('returns true for person details query', () => {
+    expect(shouldForceContactSearch('give details about chatresh')).toBe(true);
+  });
+
+  it('returns false for unrelated requests', () => {
+    expect(shouldForceContactSearch('summarize this meeting transcript')).toBe(false);
   });
 });

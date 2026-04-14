@@ -29,6 +29,12 @@ import type {
   TCheckUserKeyResponse,
   SharedLinksListParams,
   SharedLinksResponse,
+  Contact,
+  ContactDeleteAllProgressResponse,
+  ContactImportProgressResponse,
+  ContactListParams,
+  ContactsListResponse,
+  ContactSearchResponse,
 } from 'librechat-data-provider';
 import type { ConversationCursorData } from '~/utils/convos';
 import { findConversationInInfinite, isNotFoundError } from '~/utils';
@@ -171,6 +177,89 @@ export const useConversationTagsQuery = (
     [QueryKeys.conversationTags],
     () => dataService.getConversationTags(),
     {
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+      refetchOnMount: false,
+      ...config,
+    },
+  );
+};
+
+export const useGetContactsQuery = (
+  params: ContactListParams,
+  config?: UseQueryOptions<ContactsListResponse>,
+): QueryObserverResult<ContactsListResponse> => {
+  const { page = 1, limit = 50, search = '', cursor } = params;
+
+  return useQuery<ContactsListResponse>(
+    [QueryKeys.contacts, page, limit, search, cursor],
+    () => dataService.listContacts({ page, limit, search, cursor }),
+    {
+      keepPreviousData: true,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+      refetchOnMount: false,
+      ...config,
+    },
+  );
+};
+
+export const useGetContactQuery = (
+  id: string,
+  config?: UseQueryOptions<Contact>,
+): QueryObserverResult<Contact> => {
+  return useQuery<Contact>([QueryKeys.contact, id], () => dataService.getContact(id), {
+    enabled: !!id,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
+    ...config,
+  });
+};
+
+export const useSearchContactsQuery = (
+  search: string,
+  config?: UseQueryOptions<ContactSearchResponse>,
+): QueryObserverResult<ContactSearchResponse> => {
+  return useQuery<ContactSearchResponse>(
+    [QueryKeys.contactSearch, search],
+    () => dataService.searchContacts({ q: search }),
+    {
+      enabled: !!search,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+      refetchOnMount: false,
+      ...config,
+    },
+  );
+};
+
+export const useGetContactImportProgressQuery = (
+  jobId: string,
+  config?: UseQueryOptions<ContactImportProgressResponse>,
+): QueryObserverResult<ContactImportProgressResponse> => {
+  return useQuery<ContactImportProgressResponse>(
+    [QueryKeys.contactImport, jobId],
+    () => dataService.getContactImportProgress(jobId),
+    {
+      enabled: !!jobId,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+      refetchOnMount: false,
+      ...config,
+    },
+  );
+};
+
+export const useGetContactDeleteAllProgressQuery = (
+  jobId: string,
+  config?: UseQueryOptions<ContactDeleteAllProgressResponse>,
+): QueryObserverResult<ContactDeleteAllProgressResponse> => {
+  return useQuery<ContactDeleteAllProgressResponse>(
+    [QueryKeys.contactDeleteAllProgress, jobId],
+    () => dataService.getDeleteAllContactsProgress(jobId),
+    {
+      enabled: !!jobId,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
       refetchOnMount: false,

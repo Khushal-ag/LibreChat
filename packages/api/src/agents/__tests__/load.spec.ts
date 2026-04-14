@@ -115,6 +115,7 @@ describe('loadAgent', () => {
       expect(result.model_parameters.temperature).toBe(0.7);
       expect(result.tools).toContain('execute_code');
       expect(result.tools).toContain('web_search');
+      expect(result.tools).toContain('search_contacts');
       expect(result.tools).toContain('tool1_mcp_server1');
       expect(result.tools).toContain('tool2_mcp_server2');
     } else {
@@ -226,7 +227,7 @@ describe('loadAgent', () => {
     );
 
     if (result) {
-      expect(result.tools).toEqual([]);
+      expect(result.tools).toEqual(['search_contacts']);
       expect(result.instructions).toBe('Simple instructions');
     } else {
       expect(result).toBeFalsy();
@@ -254,7 +255,7 @@ describe('loadAgent', () => {
     );
 
     if (result) {
-      expect(result.tools).toEqual([]);
+      expect(result.tools).toEqual(['search_contacts']);
     } else {
       expect(result).toBeFalsy();
     }
@@ -387,7 +388,7 @@ describe('loadAgent', () => {
       );
 
       if (result) {
-        expect(result.tools).toEqual(['tool_mcp_server1']);
+        expect(result.tools).toEqual(['search_contacts', 'tool_mcp_server1']);
         expect(result.tools).not.toContain('malformed_tool_name');
         expect(result.tools).not.toContain('tool__server1');
         expect(result.tools).not.toContain('tool_mcp_server2');

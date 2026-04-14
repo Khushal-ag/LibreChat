@@ -709,6 +709,95 @@ export const useTextToSpeechMutation = (
   });
 };
 
+export const useCreateContactMutation = (): UseMutationResult<
+  t.Contact,
+  unknown,
+  t.ContactUpsertInput,
+  unknown
+> => {
+  const queryClient = useQueryClient();
+
+  return useMutation((payload: t.ContactUpsertInput) => dataService.createContact(payload), {
+    onSuccess: (data) => {
+      queryClient.invalidateQueries([QueryKeys.contacts]);
+      queryClient.setQueryData([QueryKeys.contact, data._id], data);
+    },
+  });
+};
+
+export const useUpdateContactMutation = (): UseMutationResult<
+  t.Contact,
+  unknown,
+  { id: string; payload: t.ContactUpsertInput },
+  unknown
+> => {
+  const queryClient = useQueryClient();
+
+  return useMutation(
+    ({ id, payload }: { id: string; payload: t.ContactUpsertInput }) =>
+      dataService.updateContact(id, payload),
+    {
+      onSuccess: (data) => {
+        queryClient.invalidateQueries([QueryKeys.contacts]);
+        queryClient.setQueryData([QueryKeys.contact, data._id], data);
+      },
+    },
+  );
+};
+
+export const useDeleteContactMutation = (): UseMutationResult<
+  { message: string },
+  unknown,
+  string,
+  unknown
+> => {
+  const queryClient = useQueryClient();
+
+  return useMutation((id: string) => dataService.deleteContact(id), {
+    onSuccess: () => {
+      queryClient.invalidateQueries([QueryKeys.contacts]);
+      queryClient.invalidateQueries([QueryKeys.contact]);
+    },
+  });
+};
+
+export const useBulkDeleteContactsMutation = (): UseMutationResult<
+  t.ContactBulkDeleteResponse,
+  unknown,
+  t.ContactBulkDeleteInput,
+  unknown
+> => {
+  const queryClient = useQueryClient();
+
+  return useMutation(
+    (payload: t.ContactBulkDeleteInput) => dataService.deleteContactsBulk(payload),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries([QueryKeys.contacts]);
+        queryClient.invalidateQueries([QueryKeys.contact]);
+      },
+    },
+  );
+};
+
+export const useDeleteAllContactsMutation = (): UseMutationResult<
+  t.ContactDeleteAllResponse,
+  unknown,
+  { search?: string } | undefined,
+  unknown
+> => {
+  return useMutation((params?: { search?: string }) => dataService.deleteAllContacts(params));
+};
+
+export const useImportContactsMutation = (): UseMutationResult<
+  t.ContactImportResponse,
+  unknown,
+  FormData,
+  unknown
+> => {
+  return useMutation((formData: FormData) => dataService.importContacts(formData));
+};
+
 /**
  * ASSISTANTS
  */

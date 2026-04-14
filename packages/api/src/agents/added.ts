@@ -12,6 +12,7 @@ import type { Agent, TConversation } from 'librechat-data-provider';
 import { getCustomEndpointConfig } from '~/app/config';
 
 const { mcp_all, mcp_delimiter } = Constants;
+const SEARCH_CONTACTS_TOOL = 'search_contacts';
 
 export const ADDED_AGENT_ID = 'added_agent';
 
@@ -150,6 +151,7 @@ export async function loadAddedAgent(
   }
 
   const tools: string[] = [];
+  tools.push(SEARCH_CONTACTS_TOOL);
   if (ephemeralAgent?.execute_code === true || modelSpec?.executeCode === true) {
     tools.push(Tools.execute_code);
   }

@@ -1,7 +1,13 @@
 import { atom, selectorFamily } from 'recoil';
 import { TAttachment } from 'librechat-data-provider';
+import type { Contact } from 'librechat-data-provider';
 import { atomWithLocalStorage } from './utils';
 import { BadgeItem } from '~/common';
+
+export type ChatContactPill = Pick<
+  Contact,
+  '_id' | 'name' | 'company' | 'role' | 'email' | 'notes' | 'attributes'
+>;
 
 const hideBannerHint = atomWithLocalStorage('hideBannerHint', [] as string[]);
 
@@ -64,6 +70,11 @@ const chatBadges = atomWithLocalStorage<Pick<BadgeItem, 'id'>[]>('chatBadges', [
   // { id: '2' },
 ]);
 
+const chatContactPills = atom<ChatContactPill[]>({
+  key: 'chatContactPills',
+  default: [],
+});
+
 export default {
   hideBannerHint,
   messageAttachmentsMap,
@@ -71,4 +82,5 @@ export default {
   queriesEnabled,
   isEditingBadges,
   chatBadges,
+  chatContactPills,
 };

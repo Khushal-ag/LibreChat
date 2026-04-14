@@ -7,6 +7,7 @@ import {
   NotebookPen,
   ArrowRightToLine,
   SlidersHorizontal,
+  Users,
 } from 'lucide-react';
 import {
   Permissions,
@@ -25,6 +26,7 @@ import PanelSwitch from '~/components/SidePanel/Builder/PanelSwitch';
 import Parameters from '~/components/SidePanel/Parameters/Panel';
 import { MemoryPanel } from '~/components/SidePanel/Memories';
 import FilesPanel from '~/components/SidePanel/Files/Panel';
+import ContactsPanel from '~/components/Contacts/ContactsPanel';
 import { useHasAccess, useMCPServerManager } from '~/hooks';
 import { PromptsAccordion } from '~/components/Prompts';
 
@@ -125,6 +127,14 @@ export default function useSideNavLinks({
         Component: PromptsAccordion,
       });
     }
+
+    links.push({
+      title: 'com_ui_contacts',
+      label: '',
+      icon: Users,
+      id: 'contacts',
+      Component: ContactsPanel,
+    });
 
     if (hasAccessToMemories && hasAccessToReadMemories) {
       links.push({

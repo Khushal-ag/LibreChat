@@ -91,6 +91,13 @@
     "authConfig": []
   },
   {
+    "name": "Contacts Search",
+    "pluginKey": "search_contacts",
+    "description": "Search your saved contacts database by name, company, role, city, state, and interests.",
+    "icon": "assets/calculator.svg",
+    "authConfig": []
+  },
+  {
     "name": "Stable Diffusion",
     "pluginKey": "stable-diffusion",
     "description": "Generate photo-realistic images given any text input.",
